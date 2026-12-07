@@ -1,0 +1,49 @@
+﻿import 'dart:convert';
+import 'package:flutter/services.dart';
+import '../models/question.dart';
+
+class QuestionRepository {
+  List<Question> _questions = const [];
+
+  List<Question> get all => _questions;
+
+  Future<void> load() async {
+    final raw = await rootBundle.loadString('assets/questions.json');
+    final list = jsonDecode(raw) as List<dynamic>;
+    final parsed = <Question>[];
+    final counters = <QuestionType, int>{};
+    for (var i = 0; i < list.length; i++) {
+      final map = Map<String, dynamic>.from(list[i] as Map);
+      final type = QuestionTypeX.parse(map['type'] as String? ?? 'single');
+      counters[type] = (counters[type] ?? 0) + 1;
+      map['id'] = (map['id'] as String?)?.trim().isNotEmpty == true
+          ? map['id'] as String
+          : '${type.code[0].toUpperCase()}${counters[type].toString().padLeft(3, '0')}';
+      parsed.add(Question.fromJson(map));
+    }
+    const order = {QuestionType.single: 0, QuestionType.multi: 1, QuestionType.judge: 2};
+    parsed.sort((a, b) {
+      final t = order[a.type]!.compareTo(order[b.type]!);
+      return t != 0 ? t : a.no.compareTo(b.no);
+    });
+    _questions = List.unmodifiable(parsed);
+  }
+
+  Question? byId(String? id) {
+    if (id == null) return null;
+    for (final q in _questions) {
+      if (q.id == id) return q;
+    }
+    return null;
+  }
+
+  List<Question> ofType(QuestionType? type) =>
+      type == null ? List.of(_questions) : _questions.where((q) => q.type == type).toList();
+
+  List<Question> search(String keyword) {
+    final k = keyword.trim();
+    if (k.isEmpty) return const [];
+    final lower = k.toLowerCase();
+    return _questions.where((q) => q.searchText.toLowerCase().contains(lower)).toList();
+  }
+}
