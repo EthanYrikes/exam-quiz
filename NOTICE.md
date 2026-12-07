@@ -6,7 +6,7 @@ The source code of this project is released under the MIT License (see `LICENSE`
 
 ## Question bank
 
-`assets/questions.json` and the text in `docs/内容校勘报告.md` are derived from a
+`assets/books/xi_gai_lun.json` and the text in `docs/内容校勘报告.md` are derived from a
 course-provided question bank for study use. They are **not** covered by the MIT
 License. Copyright and other rights in the question text, options and answers
 belong to the original authors / course provider. This repository is not an

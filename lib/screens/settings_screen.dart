@@ -1,7 +1,10 @@
 ﻿import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../core/tokens.dart';
 import '../models/question.dart';
+import '../models/record.dart';
 import '../state/app_scope.dart';
+import '../state/app_state.dart';
 import '../widgets/bits.dart';
 import '../widgets/paper.dart';
 import '../widgets/seal.dart';
@@ -95,60 +98,76 @@ class SettingsScreen extends StatelessWidget {
                     const SizedBox(height: JSpace.x6),
                     const SectionTitle(title: '学习计划'),
                     PaperCard(
-                      padding: const EdgeInsets.fromLTRB(JSpace.x4, JSpace.x4, JSpace.x4, JSpace.x3),
+                      padding: const EdgeInsets.fromLTRB(JSpace.x4, JSpace.x4, JSpace.x4, JSpace.x4),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            children: [
-                              Text('每日到期复习', style: JText.sansStyle(size: 12.5, color: JColor.ink, weight: FontWeight.w500)),
-                              const Spacer(),
-                              Text('$reviewTarget 题', style: JText.serifStyle(size: 13, weight: FontWeight.w600, color: JColor.verm)),
-                            ],
-                          ),
-                          const SizedBox(height: JSpace.x2),
-                          Row(
-                            children: [
-                              for (final value in [10, 20, 30]) ...[
-                                Expanded(
-                                  child: _PlanChoice(
-                                    label: '$value',
-                                    selected: reviewTarget == value,
-                                    onTap: () => state.setReviewTarget(value),
-                                  ),
-                                ),
-                                if (value != 30) const SizedBox(width: 6),
-                              ],
-                            ],
+                          _TargetSetting(
+                            id: 'review-target',
+                            label: '每日到期复习',
+                            caption: '到期题优先，最多安排这么多',
+                            value: reviewTarget,
+                            min: AppSettings.reviewMin,
+                            max: AppSettings.reviewMax,
+                            step: 5,
+                            onChanged: state.setReviewTarget,
+                            onTapValue: () => _editTarget(
+                              context,
+                              title: '每日到期复习',
+                              caption: '到期题优先安排；超过上限的题目顺延到下一次。',
+                              current: reviewTarget,
+                              min: AppSettings.reviewMin,
+                              max: AppSettings.reviewMax,
+                              onChanged: state.setReviewTarget,
+                            ),
                           ),
                           const SizedBox(height: JSpace.x4),
                           const Divider(height: 1, color: JColor.line),
                           const SizedBox(height: JSpace.x4),
-                          Row(
-                            children: [
-                              Text('每日新学', style: JText.sansStyle(size: 12.5, color: JColor.ink, weight: FontWeight.w500)),
-                              const Spacer(),
-                              Text('$newTarget 题', style: JText.serifStyle(size: 13, weight: FontWeight.w600, color: JColor.verm)),
-                            ],
-                          ),
-                          const SizedBox(height: JSpace.x2),
-                          Row(
-                            children: [
-                              for (final value in [0, 5, 10, 20]) ...[
-                                Expanded(
-                                  child: _PlanChoice(
-                                    label: value == 0 ? '不学新' : '$value',
-                                    selected: newTarget == value,
-                                    onTap: () => state.setNewTarget(value),
-                                  ),
-                                ),
-                                if (value != 20) const SizedBox(width: 6),
-                              ],
-                            ],
+                          _TargetSetting(
+                            id: 'new-target',
+                            label: '每日新学',
+                            caption: '没有学过的题，按顺序推进',
+                            value: newTarget,
+                            min: AppSettings.newMin,
+                            max: AppSettings.newMax,
+                            step: 5,
+                            onChanged: state.setNewTarget,
+                            onTapValue: () => _editTarget(
+                              context,
+                              title: '每日新学',
+                              caption: '到期复习较多时，新学数量会自动减少，避免复习债。',
+                              current: newTarget,
+                              min: AppSettings.newMin,
+                              max: AppSettings.newMax,
+                              onChanged: state.setNewTarget,
+                            ),
                           ),
                           const SizedBox(height: JSpace.x3),
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(horizontal: JSpace.x3, vertical: JSpace.x2 + 2),
+                            decoration: BoxDecoration(
+                              color: JColor.paperDeep.withValues(alpha: 0.55),
+                              border: Border.all(color: JColor.line),
+                              borderRadius: BorderRadius.circular(JRadius.xs),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.schedule_rounded, size: 14, color: JColor.ink4),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(
+                                    _planSummary(state),
+                                    style: JText.sansStyle(size: 10.5, color: JColor.ink3, height: 1.5),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: JSpace.x2),
                           Text(
-                            '复习多时自动少排新学；到期题超过上限时，剩余题目留到下一次。',
+                            '点数字可直接输入；复习 ${AppSettings.reviewMin}–${AppSettings.reviewMax} 题，新学 ${AppSettings.newMin}–${AppSettings.newMax} 题。',
                             style: JText.sansStyle(size: 10.5, color: JColor.ink4, height: 1.6),
                           ),
                         ],
@@ -240,7 +259,7 @@ class SettingsScreen extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text('EXAM', style: JText.serifStyle(size: 18, weight: FontWeight.w600, letterSpacing: 3)),
-                                  Text('版本 1.0.2（3）', style: JText.sansStyle(size: 11.5, color: JColor.ink4)),
+                                  Text('版本 1.0.3（4）', style: JText.sansStyle(size: 11.5, color: JColor.ink4)),
                                 ],
                               ),
                             ],
@@ -307,33 +326,312 @@ class _InfoRow extends StatelessWidget {
   }
 }
 
-class _PlanChoice extends StatelessWidget {
-  const _PlanChoice({required this.label, required this.selected, required this.onTap});
+String _planSummary(AppState state) {
+  final planned = state.plannedReviewCount + state.plannedNewCount;
+  if (planned == 0) return '今日暂无安排，可调高新学，或等待到期复习。';
+  final minutes = (planned * 0.6).ceil().clamp(1, 999);
+  final deferred = state.dueTotal > state.reviewTarget
+      ? '；另有 ${state.dueTotal - state.reviewTarget} 道到期题顺延'
+      : '';
+  return '今日约 ${state.plannedReviewCount} 温故 + ${state.plannedNewCount} 新学 · 约 $minutes 分钟$deferred';
+}
+
+Future<void> _editTarget(
+  BuildContext context, {
+  required String title,
+  required String caption,
+  required int current,
+  required int min,
+  required int max,
+  required ValueChanged<int> onChanged,
+}) async {
+  final value = await showDialog<int>(
+    context: context,
+    routeSettings: const RouteSettings(name: '/target-input'),
+    barrierColor: JColor.ink.withValues(alpha: 0.32),
+    builder: (_) => _TargetInputDialog(
+      title: title,
+      caption: caption,
+      current: current,
+      min: min,
+      max: max,
+    ),
+  );
+  if (value != null) onChanged(value);
+}
+
+class _TargetSetting extends StatelessWidget {
+  const _TargetSetting({
+    required this.id,
+    required this.label,
+    required this.caption,
+    required this.value,
+    required this.min,
+    required this.max,
+    required this.step,
+    required this.onChanged,
+    required this.onTapValue,
+  });
+
+  final String id;
   final String label;
-  final bool selected;
+  final String caption;
+  final int value;
+  final int min;
+  final int max;
+  final int step;
+  final ValueChanged<int> onChanged;
+  final VoidCallback onTapValue;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, style: JText.sansStyle(size: 12.5, color: JColor.ink, weight: FontWeight.w500)),
+                  const SizedBox(height: 2),
+                  Text(caption, style: JText.sansStyle(size: 10.5, color: JColor.ink4, height: 1.45)),
+                ],
+              ),
+            ),
+            const SizedBox(width: JSpace.x2),
+            Text('$value 题', style: JText.serifStyle(size: 13, weight: FontWeight.w600, color: JColor.verm)),
+          ],
+        ),
+        const SizedBox(height: JSpace.x2 + 2),
+        Container(
+          height: 46,
+          decoration: BoxDecoration(
+            border: Border.all(color: JColor.line),
+            borderRadius: BorderRadius.circular(JRadius.xs),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(JRadius.xs),
+            child: Row(
+              children: [
+                _StepButton(
+                  key: Key('$id-minus'),
+                  icon: Icons.remove_rounded,
+                  semanticsLabel: '减少 $step 题',
+                  enabled: value > min,
+                  onTap: () => onChanged((value - step).clamp(min, max).toInt()),
+                ),
+                Container(width: 1, color: JColor.line),
+                Expanded(
+                  child: Pressable(
+                    key: Key('$id-value'),
+                    onTap: onTapValue,
+                    child: Container(
+                      color: JColor.paperCard,
+                      alignment: Alignment.center,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text('$value', style: JText.serifStyle(size: 21, weight: FontWeight.w600, height: 1.1)),
+                          const SizedBox(width: 3),
+                          Text('题', style: JText.sansStyle(size: 10.5, color: JColor.ink3)),
+                          const SizedBox(width: 7),
+                          const Icon(Icons.edit_outlined, size: 13, color: JColor.ink4),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Container(width: 1, color: JColor.line),
+                _StepButton(
+                  key: Key('$id-plus'),
+                  icon: Icons.add_rounded,
+                  semanticsLabel: '增加 $step 题',
+                  enabled: value < max,
+                  onTap: () => onChanged((value + step).clamp(min, max).toInt()),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _StepButton extends StatelessWidget {
+  const _StepButton({
+    super.key,
+    required this.icon,
+    required this.semanticsLabel,
+    required this.enabled,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String semanticsLabel;
+  final bool enabled;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Pressable(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 140),
-        height: 38,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: selected ? JColor.ink : JColor.paper,
-          border: Border.all(color: selected ? JColor.ink : JColor.line),
-          borderRadius: BorderRadius.circular(JRadius.xs),
-        ),
-        child: Text(
-          label,
-          style: JText.sansStyle(
-            size: 11.5,
-            color: selected ? JColor.paper : JColor.ink2,
-            weight: selected ? FontWeight.w500 : FontWeight.w400,
-            letterSpacing: 0.5,
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: semanticsLabel,
+      child: Pressable(
+        enabled: enabled,
+        onTap: onTap,
+        child: SizedBox(
+          width: 46,
+          height: 46,
+          child: Icon(
+            icon,
+            size: 19,
+            color: enabled ? JColor.ink2 : JColor.ink4.withValues(alpha: 0.45),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TargetInputDialog extends StatefulWidget {
+  const _TargetInputDialog({
+    required this.title,
+    required this.caption,
+    required this.current,
+    required this.min,
+    required this.max,
+  });
+
+  final String title;
+  final String caption;
+  final int current;
+  final int min;
+  final int max;
+
+  @override
+  State<_TargetInputDialog> createState() => _TargetInputDialogState();
+}
+
+class _TargetInputDialogState extends State<_TargetInputDialog> {
+  late final TextEditingController _controller;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    final text = '${widget.current}';
+    _controller = TextEditingController(text: text)
+      ..selection = TextSelection(baseOffset: 0, extentOffset: text.length);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final value = int.tryParse(_controller.text.trim());
+    if (value == null || value < widget.min || value > widget.max) {
+      setState(() => _error = '请输入 ${widget.min}–${widget.max} 之间的整数');
+      return;
+    }
+    Navigator.of(context).pop(value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: JColor.paperCard,
+      insetPadding: const EdgeInsets.symmetric(horizontal: JSpace.x6),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(JRadius.md),
+        side: const BorderSide(color: JColor.line),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(JSpace.x5, JSpace.x5, JSpace.x5, JSpace.x4),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(widget.title, style: JText.h2.copyWith(fontSize: 19)),
+            const SizedBox(height: 5),
+            Text(widget.caption, style: JText.sansStyle(size: 11.5, color: JColor.ink3, height: 1.65)),
+            const SizedBox(height: JSpace.x4),
+            TextField(
+              controller: _controller,
+              autofocus: true,
+              keyboardType: TextInputType.number,
+              textAlign: TextAlign.center,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _submit(),
+              onChanged: (_) {
+                if (_error != null) setState(() => _error = null);
+              },
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(3),
+              ],
+              style: JText.serifStyle(size: 30, weight: FontWeight.w600, height: 1.2),
+              decoration: InputDecoration(
+                isDense: true,
+                filled: true,
+                fillColor: JColor.paper,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                suffixText: '题',
+                suffixStyle: JText.sansStyle(size: 12, color: JColor.ink3),
+                helperText: '可输入 ${widget.min}–${widget.max} 之间的整数',
+                helperStyle: JText.sansStyle(size: 10.5, color: JColor.ink4),
+                errorText: _error,
+                errorStyle: JText.sansStyle(size: 10.5, color: JColor.verm),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(JRadius.xs),
+                  borderSide: const BorderSide(color: JColor.line),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(JRadius.xs),
+                  borderSide: const BorderSide(color: JColor.verm, width: 1.2),
+                ),
+                errorBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(JRadius.xs),
+                  borderSide: const BorderSide(color: JColor.verm),
+                ),
+                focusedErrorBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(JRadius.xs),
+                  borderSide: const BorderSide(color: JColor.verm, width: 1.2),
+                ),
+              ),
+            ),
+            const SizedBox(height: JSpace.x3),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text('取消', style: JText.sansStyle(size: 12, color: JColor.ink3, letterSpacing: 0.5)),
+                ),
+                const SizedBox(width: JSpace.x1),
+                Pressable(
+                  onTap: _submit,
+                  child: Container(
+                    height: 40,
+                    padding: const EdgeInsets.symmetric(horizontal: JSpace.x5),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: JColor.verm,
+                      borderRadius: BorderRadius.circular(JRadius.xs),
+                    ),
+                    child: Text('确定', style: JText.sansStyle(size: 12, color: JColor.white, letterSpacing: 1)),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );

@@ -1,12 +1,13 @@
 ﻿# EXAM
 
-> **习近平新时代中国特色社会主义思想概论 · 2026 春题库刷题 App**
+> **EXAM · 多书题库刷题 App**
 > Android 7.0+ · 305 题 · 完全离线 · 新中式「宣纸朱砂」
 
 <p align="center">
-  <img src="docs/screenshots/01-home.png" width="250" alt="首页" />
-  <img src="docs/screenshots/05-review.png" width="250" alt="今日温故" />
-  <img src="docs/screenshots/06-rating.png" width="250" alt="评题" />
+  <img src="docs/screenshots/01-home.png" width="200" alt="首页" />
+  <img src="docs/screenshots/20-bookshelf.png" width="200" alt="书架" />
+  <img src="docs/screenshots/05-review.png" width="200" alt="今日温故" />
+  <img src="docs/screenshots/06-rating.png" width="200" alt="评题" />
 </p>
 
 <p align="center">
@@ -21,13 +22,14 @@
 
 ## 这是什么
 
-一个针对《习近平新时代中国特色社会主义思想概论》课程题库的安卓刷题应用。305 道客观题：单选 157 / 多选 74 / 判断 74。
+一个可以按书切换的离线刷题应用。当前内置《习近平新时代中国特色社会主义思想概论》305 道客观题：单选 157 / 多选 74 / 判断 74；后续可按统一格式加入其他科目。
 
 不是游戏化刷题器，而是一本可以随身携带的“批注本”：宣纸底、宋体题干、朱砂印章、竹青判对；全部功能离线运行，不申请网络权限。
 
 ## 功能
 
-- **今日温故**：到期复习 + 今日新学，先复习后新学；每日题数可调（默认 20 复习 + 10 新学）。
+- **书架 / 多书**：当前内置《习近平新时代中国特色社会主义思想概论》；书目可切换，每本书独立保存练习、错题、收藏、记忆调度、统计与模考记录。后续按 [多书题库导入说明](docs/多书题库导入说明.md) 添加其他科目。
+- **今日温故**：到期复习 + 今日新学，先复习后新学；每日题数可自定义（复习 5–100、新学 0–50，可直接输入或按 5 题步进）。
 - **三档评题**：忘记 / 模糊 / 认识，SM-2 lite 安排下一次复习；忘记的题当天再出现一次。
 - **记忆状态错题本**：待复习 / 巩固中 / 已掌握 / 熟知；答对拉长间隔，只有「熟知」才退出复习。
 - **练习**：全部 / 单选 / 多选 / 判断；顺序或随机 10/20/50/全部；即答即判。
@@ -68,10 +70,13 @@ lib/
   screens/    首页、今日温故、答题、模考、成绩、错题、统计、设置、搜索
   widgets/    纸背景、印章、选项、答题卡、图表
 assets/
-  questions.json
-  fonts/      四个字体子集 + OFL
-  images/     可平铺宣纸纹理
+  books.json   书目清单
+  books/       每本书一个题库 JSON
+  fonts/       四个字体子集 + OFL
+  images/      可平铺宣纸纹理
 ```
+
+> `assets/questions.json` 是 v1.0.2 的历史备份，不参与打包；现行题库在 `assets/books/`。
 
 ## 构建
 
@@ -104,10 +109,10 @@ cp android/key.properties.example android/key.properties
 
 ```text
 flutter analyze   No issues found
-flutter test      43 / 43 passed
+flutter test      52 / 52 passed
 ```
 
-测试覆盖：题库加载、单选/多选/判断判分、模考路由、评题页、SM-2 lite 间隔、当天只算一次、旧数据迁移、今日队列、错题状态、小屏适配。
+测试覆盖：题库加载、多书数据隔离、旧数据迁移、自定义每日题量、单选/多选/判断判分、模考路由、评题页、SM-2 lite 间隔、当天只算一次、今日队列、错题状态、小屏适配。
 
 ## 题库说明
 
@@ -119,6 +124,8 @@ flutter test      43 / 43 passed
 
 ## 文档
 
+- [多书题库导入说明](docs/多书题库导入说明.md)
+- [主题设计清单](docs/主题设计清单.md)
 - [记忆环说明](docs/记忆环说明.md)
 - [设计系统](docs/DESIGN_SYSTEM.md)
 - [设计评审](docs/DESIGN_REVIEW.md)
@@ -143,6 +150,6 @@ flutter test      43 / 43 passed
 
 ## 版本
 
-当前版本：**1.0.2（build 3）**  
+当前版本：**1.0.3（build 4）**  
 APK 下载：[Releases](https://github.com/EthanYrikes/exam-quiz/releases/latest)
 

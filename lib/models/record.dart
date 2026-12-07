@@ -224,6 +224,15 @@ class AppSettings {
     this.newTarget = 10,
   });
 
+  static const reviewMin = 5;
+  static const reviewMax = 100;
+  static const newMin = 0;
+  static const newMax = 50;
+
+  static int clampReviewTarget(int value) => value.clamp(reviewMin, reviewMax).toInt();
+
+  static int clampNewTarget(int value) => value.clamp(newMin, newMax).toInt();
+
   double fontScale;
   bool haptics;
   int reviewTarget;
@@ -239,8 +248,8 @@ class AppSettings {
   factory AppSettings.fromJson(Map<String, dynamic> json) => AppSettings(
         fontScale: (json['fs'] as num?)?.toDouble() ?? 1.0,
         haptics: json['h'] as bool? ?? true,
-        reviewTarget: (json['rt'] as num?)?.toInt() ?? 20,
-        newTarget: (json['nt'] as num?)?.toInt() ?? 10,
+        reviewTarget: clampReviewTarget((json['rt'] as num?)?.toInt() ?? 20),
+        newTarget: clampNewTarget((json['nt'] as num?)?.toInt() ?? 10),
       );
 }
 

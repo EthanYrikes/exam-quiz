@@ -4,7 +4,7 @@
 - 从 Windows 字体目录读取 Noto Serif SC / Noto Sans SC 可变字体（OFL）
 - 实例化 400/500/600 字重
 - 按 GB2312 + 题库 + lib/ 内所有中文字符做子集，控制 APK 体积
-- 复制清洗后的题库到 assets/questions.json
+- 复制清洗后的题库到 assets/books/xi_gai_lun.json
 """
 import json, os, re, sys, glob
 from fontTools.ttLib import TTFont
@@ -32,12 +32,14 @@ def gb2312_chars():
 
 def source_chars():
     chars = set()
-    # 题库
-    qpath = os.path.join(ROOT, 'assets', 'questions.json')
-    if not os.path.exists(qpath):
-        qpath = os.path.join(os.path.dirname(ROOT), '刷题App', '题库源', 'questions.clean.json')
-    if os.path.exists(qpath):
+    # 题库（按书目）
+    book_files = sorted(glob.glob(os.path.join(ROOT, 'assets', 'books', '*.json')))
+    for qpath in book_files:
         chars |= set(open(qpath, encoding='utf-8').read())
+    if not book_files:
+        qpath = os.path.join(os.path.dirname(ROOT), '刷题App', '题库源', 'questions.clean.json')
+        if os.path.exists(qpath):
+            chars |= set(open(qpath, encoding='utf-8').read())
     # Dart 源码里的中文
     for p in glob.glob(os.path.join(ROOT, 'lib', '**', '*.dart'), recursive=True):
         chars |= set(open(p, encoding='utf-8').read())
@@ -97,9 +99,11 @@ def main():
     src = clean if os.path.exists(clean) else fallback
     if os.path.exists(src):
         data = json.load(open(src, encoding='utf-8'))
-        json.dump(data, open(os.path.join(ASSETS, 'questions.json'), 'w', encoding='utf-8'),
+        out_dir = os.path.join(ASSETS, 'books')
+        os.makedirs(out_dir, exist_ok=True)
+        json.dump(data, open(os.path.join(out_dir, 'xi_gai_lun.json'), 'w', encoding='utf-8'),
                   ensure_ascii=False, indent=1)
-        print('questions.json ->', len(data), 'from', src)
+        print('assets/books/xi_gai_lun.json ->', len(data), 'from', src)
     else:
         print('WARNING: no questions json found', file=sys.stderr)
 

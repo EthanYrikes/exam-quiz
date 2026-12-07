@@ -6,6 +6,7 @@ import '../state/app_state.dart';
 import '../widgets/bits.dart';
 import '../widgets/paper.dart';
 import '../widgets/seal.dart';
+import 'book_shelf_screen.dart';
 import 'exam_setup_screen.dart';
 import 'quiz_screen.dart';
 import 'review_session_screen.dart';
@@ -19,6 +20,7 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
+    final book = state.currentBook;
     final now = DateTime.now();
     const weekdays = ['一', '二', '三', '四', '五', '六', '日'];
     final date = '${now.month} 月 ${now.day} 日 · 星期${weekdays[now.weekday - 1]}';
@@ -37,9 +39,20 @@ class HomeScreen extends StatelessWidget {
               delegate: SliverChildListDelegate([
                 Row(
                   children: [
-                    Text(date, style: JText.sansStyle(size: 11.5, color: JColor.ink3, letterSpacing: 0.8)),
-                    const Spacer(),
+                    Expanded(
+                      child: Text(
+                        date,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: JText.sansStyle(size: 11.5, color: JColor.ink3, letterSpacing: 0.8),
+                      ),
+                    ),
                     BarAction(icon: Icons.search_rounded, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SearchScreen()))),
+                    BarAction(
+                      icon: Icons.menu_book_outlined,
+                      tooltip: '书架',
+                      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const BookShelfScreen())),
+                    ),
                     BarAction(icon: Icons.settings_outlined, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen()))),
                   ],
                 ),
@@ -55,20 +68,49 @@ class HomeScreen extends StatelessWidget {
                             Text('EXAM', style: JText.serifStyle(size: 46, weight: FontWeight.w600, letterSpacing: 4, height: 1.15)),
                             const SizedBox(height: 6),
                             Text(
-                              '习近平新时代中国特色社会主义思想概论',
+                              book?.title ?? '习近平新时代中国特色社会主义思想概论',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                               style: JText.sansStyle(size: 12, color: JColor.ink2, letterSpacing: 0.7, height: 1.5),
                             ),
-                            const SizedBox(height: 3),
-                            Text(
-                              '二〇二六 · 春 · 客观题题库',
-                              style: JText.sansStyle(size: 11.5, color: JColor.ink4, letterSpacing: 2),
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    book?.subtitle ?? '2023 年版',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: JText.sansStyle(size: 10.5, color: JColor.ink4, letterSpacing: 0.6),
+                                  ),
+                                ),
+                                const SizedBox(width: JSpace.x2),
+                                Pressable(
+                                  onTap: () => Navigator.of(context).push(
+                                    MaterialPageRoute(builder: (_) => const BookShelfScreen()),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text('切换书目', style: JText.sansStyle(size: 10.5, color: JColor.verm, letterSpacing: 0.5)),
+                                      const Icon(Icons.chevron_right_rounded, size: 14, color: JColor.verm),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
                       ),
-                      const Padding(
-                        padding: EdgeInsets.only(top: 2, right: 2),
-                        child: SealMark(text: '学', size: 46, filled: false, angle: 0.05, color: JColor.verm),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2, right: 2),
+                        child: SealMark(
+                          text: book?.seal ?? '学',
+                          size: 46,
+                          filled: false,
+                          angle: 0.05,
+                          color: JColor.verm,
+                        ),
                       ),
                     ],
                   ),

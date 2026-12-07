@@ -1,14 +1,18 @@
 ﻿import 'dart:convert';
 import 'package:flutter/services.dart';
+import '../models/book.dart';
 import '../models/question.dart';
 
 class QuestionRepository {
+  QuestionRepository(this.book);
+
+  final Book book;
   List<Question> _questions = const [];
 
   List<Question> get all => _questions;
 
   Future<void> load() async {
-    final raw = await rootBundle.loadString('assets/questions.json');
+    final raw = await rootBundle.loadString(book.assetPath);
     final list = jsonDecode(raw) as List<dynamic>;
     final parsed = <Question>[];
     final counters = <QuestionType, int>{};

@@ -1,18 +1,24 @@
 ﻿import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
+import '../data/book_repository.dart';
 import '../data/local_store.dart';
 import '../data/question_repository.dart';
+import '../models/book.dart';
 import '../models/question.dart';
 import '../models/record.dart';
 import '../models/review.dart';
 
 class AppState extends ChangeNotifier {
-  AppState({QuestionRepository? repository, LocalStore? store})
-      : repo = repository ?? QuestionRepository(),
+  AppState({BookRepository? bookRepository, LocalStore? store})
+      : bookRepo = bookRepository ?? BookRepository(),
         store = store ?? LocalStore();
 
-  final QuestionRepository repo;
+  final BookRepository bookRepo;
   final LocalStore store;
+
+  late QuestionRepository repo;
+  List<Book> books = const [];
+  Book? currentBook;
 
   PersistedState data = PersistedState();
   bool ready = false;
@@ -22,14 +28,49 @@ class AppState extends ChangeNotifier {
 
   Future<void> init() async {
     try {
+      await bookRepo.load();
+      books = bookRepo.all;
+      final savedId = await store.loadCurrentBookId();
+      currentBook = bookRepo.byId(savedId) ?? (books.isNotEmpty ? books.first : null);
+      if (currentBook == null) throw StateError('没有可用书目');
+      repo = QuestionRepository(currentBook!);
       await repo.load();
-      data = await store.load();
+      data = await store.load(currentBook!.id);
+      await store.saveCurrentBookId(currentBook!.id);
       ready = true;
     } catch (e) {
       loadError = e.toString();
       ready = false;
     }
     notifyListeners();
+  }
+
+  Future<void> switchBook(Book book) async {
+    if (currentBook?.id == book.id) return;
+    final previousBook = currentBook;
+    final previousRepo = repo;
+    final previousData = data;
+    final settings = data.settings;
+    try {
+      if (previousBook != null) {
+        await store.save(previousBook.id, previousData);
+      }
+      currentBook = book;
+      final nextRepo = QuestionRepository(book);
+      await nextRepo.load();
+      final nextData = await store.load(book.id);
+      nextData.settings = settings;
+      await store.saveCurrentBookId(book.id);
+      await store.save(book.id, nextData);
+      repo = nextRepo;
+      data = nextData;
+      notifyListeners();
+    } catch (e) {
+      currentBook = previousBook;
+      repo = previousRepo;
+      data = previousData;
+      rethrow;
+    }
   }
 
   QuestionRecord recordOf(Question q) => data.records[q.id] ?? QuestionRecord();
@@ -363,27 +404,35 @@ class AppState extends ChangeNotifier {
   }
 
   void setReviewTarget(int value) {
-    data.settings.reviewTarget = value;
+    final next = AppSettings.clampReviewTarget(value);
+    if (next == data.settings.reviewTarget) return;
+    data.settings.reviewTarget = next;
     _persist();
     notifyListeners();
   }
 
   void setNewTarget(int value) {
-    data.settings.newTarget = value;
+    final next = AppSettings.clampNewTarget(value);
+    if (next == data.settings.newTarget) return;
+    data.settings.newTarget = next;
     _persist();
     notifyListeners();
   }
 
   Future<void> resetLearning() async {
+    final id = currentBook?.id;
+    if (id == null) return;
     data = PersistedState(settings: data.settings);
-    await store.clear();
-    await store.save(data);
+    await store.clear(id);
+    await store.save(id, data);
     notifyListeners();
   }
 
   Future<void> _persist() async {
+    final id = currentBook?.id;
+    if (id == null) return;
     try {
-      await store.save(data);
+      await store.save(id, data);
     } catch (_) {
       // 本地存储失败不应阻断答题
     }
