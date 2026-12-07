@@ -1,4 +1,4 @@
-# EXAM
+﻿# EXAM
 
 > **习近平新时代中国特色社会主义思想概论 · 2026 春题库刷题 App**
 > Android 7.0+ · 305 题 · 完全离线 · 新中式「宣纸朱砂」
@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ARK-Prisoner/exam-quiz/releases/latest"><b>下载 APK</b></a>
+  <a href="https://github.com/EthanYrikes/exam-quiz/releases/latest"><b>下载 APK</b></a>
   ·
   <a href="docs/记忆环说明.md">记忆环说明</a>
   ·
@@ -144,4 +144,5 @@ flutter test      43 / 43 passed
 ## 版本
 
 当前版本：**1.0.2（build 3）**  
-APK 下载：[Releases](https://github.com/ARK-Prisoner/exam-quiz/releases/latest)
+APK 下载：[Releases](https://github.com/EthanYrikes/exam-quiz/releases/latest)
+
