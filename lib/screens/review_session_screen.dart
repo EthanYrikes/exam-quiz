@@ -2,10 +2,12 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../core/tokens.dart';
+import '../models/explanation.dart';
 import '../models/question.dart';
 import '../models/review.dart';
 import '../state/app_scope.dart';
 import '../widgets/bits.dart';
+import '../widgets/explanation_sheet.dart';
 import '../widgets/option_tile.dart';
 import '../widgets/paper.dart';
 import '../widgets/seal.dart';
@@ -113,6 +115,7 @@ class _ReviewSessionScreenState extends State<ReviewSessionScreen> {
           question: item.question,
           correct: item.correct == true,
           suggested: item.suggested,
+          explanation: AppScope.read(context).explanationOf(item.question),
         ),
         transitionsBuilder: (_, animation, _, child) => FadeTransition(
           opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
@@ -448,11 +451,13 @@ class _RatingPage extends StatelessWidget {
     required this.question,
     required this.correct,
     required this.suggested,
+    required this.explanation,
   });
 
   final Question question;
   final bool correct;
   final ReviewRating? suggested;
+  final QuestionExplanation? explanation;
 
   @override
   Widget build(BuildContext context) {
@@ -521,6 +526,10 @@ class _RatingPage extends StatelessWidget {
                             style: JText.serifStyle(size: 13, height: 1.55, color: JColor.ink2),
                           ),
                         ),
+                      ],
+                      if (explanation != null) ...[
+                        const SizedBox(height: JSpace.x3),
+                        ExplanationLink(question: question, explanation: explanation!),
                       ],
                       const SizedBox(height: JSpace.x7),
                       Text('这道题，你记得怎么样？', style: JText.h2.copyWith(fontSize: 20)),

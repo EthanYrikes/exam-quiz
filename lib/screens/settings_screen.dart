@@ -259,14 +259,14 @@ class SettingsScreen extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text('EXAM', style: JText.serifStyle(size: 18, weight: FontWeight.w600, letterSpacing: 3)),
-                                  Text('版本 1.0.3（4）', style: JText.sansStyle(size: 11.5, color: JColor.ink4)),
+                                  Text('版本 1.0.5（6）', style: JText.sansStyle(size: 11.5, color: JColor.ink4)),
                                 ],
                               ),
                             ],
                           ),
                           const SizedBox(height: JSpace.x4),
                           Text(
-                            '题库内容来源于课程提供的《2026 春题库·习近平新时代中国特色社会主义思想概论》。答案以原文件为准；如与教材或任课教师要求不一致，以教材与课堂为准。',
+                            '题库内容来源于课程提供的《2026 春题库·习近平新时代中国特色社会主义思想概论》。答案以原文件为准；全库 305 题已接入教材辨析（非官方），每个选项给出教材依据与错因标签。如与教材或任课教师要求不一致，以教材与课堂为准。',
                             style: JText.sansStyle(size: 11.5, color: JColor.ink2, height: 1.8),
                           ),
                           const SizedBox(height: JSpace.x3),

@@ -124,6 +124,23 @@ void main() {
       expect(state.continueQuestion, isNotNull);
     });
 
+    test('解析：305 题全量加载，答案与题库一致', () {
+      expect(state.explainedQuestions.length, 305);
+      for (final q in state.questions) {
+        final explanation = state.explanationOf(q);
+        expect(explanation, isNotNull, reason: '缺少 ${q.id} 解析');
+        expect(explanation!.answer, q.answer, reason: '${q.id} 解析答案不一致');
+        expect(explanation.status, anyOf('verified', 'draft'), reason: '${q.id} 解析状态非法');
+        expect(explanation.summary, isNotEmpty, reason: '${q.id} 缺少正确答案理由');
+        if (q.isJudge) {
+          expect(explanation.judge, isNotNull, reason: '${q.id} 缺少判断题辨析');
+        } else {
+          expect(explanation.options.length, q.effectiveOptions.length, reason: '${q.id} 选项解析不全');
+        }
+      }
+      expect(state.explanationOf(state.questions.firstWhere((q) => q.id == 'J029'))!.status, 'draft');
+    });
+
     testWidgets('题型标签：单选题/多选题/判断题显示在题目页', (tester) async {
       await usePhoneSize(tester);
       for (final type in QuestionType.values) {
@@ -180,8 +197,8 @@ void main() {
 
       expect(find.text('回答正确'), findsOneWidget);
       expect(find.text('答案 ${q.answerKeys}'), findsOneWidget);
-      // 题干区和反馈区各有一处页码。
-      expect(find.text('教材 P${q.page}'), findsNWidgets(2));
+      // 题干区、反馈区各一处；有解析的题解析入口再显示一处。
+      expect(find.text('教材 P${q.page}'), findsAtLeastNWidgets(2));
       expect(find.text('已自动收入错题本'), findsNothing);
 
       final rec = state.data.records[q.id]!;
@@ -189,6 +206,60 @@ void main() {
       expect(rec.correct, 1);
       expect(rec.lastCorrect, isTrue);
       expect(state.wrongCount, 0);
+    });
+
+    testWidgets('有解析的题可以打开教材辨析', (tester) async {
+      final q = state.questions.firstWhere((q) => q.id == 'S001');
+      await pumpQuiz(tester, [q]);
+
+      await tapOption(tester, q, 'B');
+      await settleFeedback(tester);
+      expect(find.text('看解析'), findsOneWidget);
+
+      await tester.tap(find.text('看解析'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.text('教材辨析'), findsWidgets);
+      expect(find.textContaining('实现中华民族伟大复兴是近代以来'), findsOneWidget);
+      expect(find.text('概念混淆'), findsWidgets);
+      expect(find.textContaining('考点：中国梦的本质'), findsOneWidget);
+      expect(find.textContaining('非官方解析'), findsOneWidget);
+    });
+
+    testWidgets('解析面板在 320dp 小屏不溢出', (tester) async {
+      final q = state.questions.firstWhere((q) => q.id == 'S001');
+      tester.view.devicePixelRatio = 2.0;
+      tester.view.physicalSize = const Size(320 * 2, 640 * 2);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(app(QuizScreen(questions: [q], title: '练习')));
+      await tester.pump(const Duration(milliseconds: 600));
+      await tapOption(tester, q, 'B');
+      await settleFeedback(tester);
+      await tester.tap(find.text('看解析'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('教材辨析'), findsWidgets);
+      expect(find.textContaining('非官方解析'), findsOneWidget);
+    });
+
+    testWidgets('判断题解析显示题干判断与错因', (tester) async {
+      final q = state.questions.firstWhere((q) => q.id == 'J001');
+      await pumpQuiz(tester, [q]);
+
+      await tapOption(tester, q, q.answerKeys);
+      await settleFeedback(tester);
+      await tester.tap(find.text('看解析'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.text('题干错误'), findsWidgets);
+      expect(find.text('顺序错位/张冠李戴'), findsOneWidget);
+      expect(find.textContaining('第一个答案是让人民来监督政府'), findsOneWidget);
     });
 
     testWidgets('答错后显示正确答案并自动进入错题本', (tester) async {

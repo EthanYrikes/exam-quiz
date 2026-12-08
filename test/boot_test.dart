@@ -26,5 +26,6 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('今日温故'), findsOneWidget);
+    expect(find.text('教材辨析'), findsOneWidget);
   });
 }

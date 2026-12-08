@@ -240,6 +240,23 @@ void main() {
       await tester.pump(const Duration(milliseconds: 600));
       expect(find.text('今日温故完成'), findsOneWidget);
     });
+    testWidgets('评题页可以打开教材辨析', (tester) async {
+      final q = state.questions.firstWhere((q) => q.id == 'S001');
+      await pump(tester, [q]);
+      final index = q.effectiveOptions.indexWhere((o) => q.answerKeyList.contains(o.key));
+      await tester.tap(find.byType(OptionTile).at(index));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.text('看解析'), findsOneWidget);
+      await tester.tap(find.text('看解析'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.text('教材辨析'), findsWidgets);
+      expect(find.textContaining('中国梦的本质'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 
   group('错题本记忆状态', () {

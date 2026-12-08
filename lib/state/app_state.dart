@@ -4,6 +4,7 @@ import '../data/book_repository.dart';
 import '../data/local_store.dart';
 import '../data/question_repository.dart';
 import '../models/book.dart';
+import '../models/explanation.dart';
 import '../models/question.dart';
 import '../models/record.dart';
 import '../models/review.dart';
@@ -25,6 +26,11 @@ class AppState extends ChangeNotifier {
   String? loadError;
 
   List<Question> get questions => repo.all;
+
+  QuestionExplanation? explanationOf(Question q) => repo.explanationOf(q.id);
+
+  List<Question> get explainedQuestions =>
+      questions.where((q) => repo.explanationOf(q.id) != null).toList();
 
   Future<void> init() async {
     try {

@@ -12,6 +12,7 @@ class Book {
     required this.questionCount,
     required this.description,
     this.asset = '',
+    this.explanationAsset = '',
   });
 
   final String id;
@@ -26,6 +27,7 @@ class Book {
   final int questionCount;
   final String description;
   final String asset;
+  final String explanationAsset;
 
   String get assetPath => asset.isEmpty ? 'assets/books/$id.json' : asset;
 
@@ -42,5 +44,6 @@ class Book {
         questionCount: (json['questionCount'] as num?)?.toInt() ?? 0,
         description: json['description'] as String? ?? '',
         asset: json['asset'] as String? ?? '',
+        explanationAsset: json['explanationAsset'] as String? ?? '',
       );
 }

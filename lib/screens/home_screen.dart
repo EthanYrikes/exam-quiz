@@ -155,6 +155,22 @@ class HomeScreen extends StatelessWidget {
                     },
                   ),
                 ),
+                const SizedBox(height: JSpace.x3),
+                if (state.explainedQuestions.isNotEmpty)
+                  Reveal(
+                    delay: const Duration(milliseconds: 120),
+                    child: _ExplanationSampleCard(
+                      count: state.explainedQuestions.length,
+                      onTap: () {
+                        Navigator.of(context).push(MaterialPageRoute(
+                          builder: (_) => QuizScreen(
+                            questions: state.explainedQuestions,
+                            title: '教材辨析样例',
+                          ),
+                        ));
+                      },
+                    ),
+                  ),
                 const SizedBox(height: JSpace.x7),
                 Reveal(
                   delay: const Duration(milliseconds: 130),
@@ -421,6 +437,59 @@ class _ContinueRow extends StatelessWidget {
             const Spacer(),
             Text('接着做', style: JText.sansStyle(size: 11, color: JColor.ink3, letterSpacing: 0.5)),
             const Icon(Icons.chevron_right_rounded, size: 17, color: JColor.ink4),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ExplanationSampleCard extends StatelessWidget {
+  const _ExplanationSampleCard({required this.count, required this.onTap});
+
+  final int count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Pressable(
+      onTap: onTap,
+      child: PaperCard(
+        padding: const EdgeInsets.symmetric(horizontal: JSpace.x4, vertical: JSpace.x3),
+        child: Row(
+          children: [
+            const SealMark(text: '析', size: 36, filled: false, angle: -0.04),
+            const SizedBox(width: JSpace.x3),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        '教材辨析',
+                        style: JText.serifStyle(size: 15.5, weight: FontWeight.w600),
+                      ),
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                        decoration: BoxDecoration(
+                          color: JColor.vermSoft.withValues(alpha: 0.7),
+                          borderRadius: BorderRadius.circular(1),
+                        ),
+                        child: Text('全库', style: JText.sansStyle(size: 9.5, color: JColor.verm, letterSpacing: 0.5)),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    '全库 $count 题 · 每个选项为什么对、为什么错',
+                    style: JText.sansStyle(size: 10.5, color: JColor.ink3, height: 1.5),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded, size: 18, color: JColor.verm),
           ],
         ),
       ),

@@ -1,11 +1,13 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../core/tokens.dart';
+import '../models/explanation.dart';
 import '../models/question.dart';
 import '../models/review.dart';
 import '../models/session.dart';
 import '../state/app_scope.dart';
 import '../widgets/bits.dart';
+import '../widgets/explanation_sheet.dart';
 import '../widgets/option_tile.dart';
 import '../widgets/paper.dart';
 import '../widgets/seal.dart';
@@ -216,6 +218,7 @@ class _QuizScreenState extends State<QuizScreen> {
     final state = AppScope.of(context);
     final q = _q;
     final favorite = state.recordOf(q).favorite;
+    final explanation = state.explanationOf(q);
     return Scaffold(
       backgroundColor: JColor.paper,
       body: PaperBackground(
@@ -266,6 +269,7 @@ class _QuizScreenState extends State<QuizScreen> {
                 review: widget.review,
                 detail: _detail,
                 memoryRating: widget.review ? null : _ratings[q.id],
+                explanation: explanation,
                 isLast: _index == widget.questions.length - 1,
                 onConfirm: _submit,
                 onNext: _next,
@@ -419,6 +423,7 @@ class _BottomPanel extends StatelessWidget {
     required this.review,
     required this.detail,
     required this.memoryRating,
+    required this.explanation,
     required this.isLast,
     required this.onConfirm,
     required this.onNext,
@@ -432,6 +437,7 @@ class _BottomPanel extends StatelessWidget {
   final bool review;
   final bool detail;
   final ReviewRating? memoryRating;
+  final QuestionExplanation? explanation;
   final bool isLast;
   final VoidCallback onConfirm;
   final VoidCallback onNext;
@@ -453,10 +459,8 @@ class _BottomPanel extends StatelessWidget {
         ),
       ),
     );
-    // 反馈态与多选待确认态：整块面板都可点，避免底部安全区导致的命中偏移
-    if (submitted) {
-      return Pressable(onTap: onNext, scale: 0.995, child: panel);
-    }
+    // 反馈态：面板内有“看解析 / 下一题”两个明确按钮，不再整块可点，避免误触。
+    if (submitted) return panel;
     if (question.isMulti && !review) {
       return Pressable(onTap: selected.isEmpty ? null : onConfirm, scale: 0.995, child: panel);
     }
@@ -582,13 +586,20 @@ class _BottomPanel extends StatelessWidget {
             ),
           ),
         ],
+        if (explanation != null) ...[
+          const SizedBox(height: JSpace.x2 + 2),
+          ExplanationLink(question: question, explanation: explanation!),
+        ],
         const SizedBox(height: JSpace.x3),
         Row(
           children: [
             if (!detail && !ok)
               Text('已自动收入错题本', style: JText.sansStyle(size: 11.5, color: JColor.ink4, letterSpacing: 0.5)),
             const Spacer(),
-            _PrimaryPill(label: detail ? '返回' : (isLast ? '完成练习' : '下一题'), enabled: true),
+            Pressable(
+              onTap: onNext,
+              child: _PrimaryPill(label: detail ? '返回' : (isLast ? '完成练习' : '下一题'), enabled: true),
+            ),
           ],
         ),
       ],
@@ -604,7 +615,10 @@ class _BottomPanel extends StatelessWidget {
             style: JText.sansStyle(size: 11.5, color: JColor.ink2, letterSpacing: 0.5),
           ),
         ),
-        _PrimaryPill(label: label, enabled: true),
+        Pressable(
+          onTap: onNext,
+          child: _PrimaryPill(label: label, enabled: true),
+        ),
       ],
     );
   }

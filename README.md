@@ -1,13 +1,19 @@
-﻿# EXAM
+# EXAM
 
 > **EXAM · 多书题库刷题 App**
-> Android 7.0+ · 305 题 · 完全离线 · 新中式「宣纸朱砂」
+> Android 7.0+ · 305 题 · 全库教材辨析 · 完全离线 · 新中式「宣纸朱砂」
 
 <p align="center">
   <img src="docs/screenshots/01-home.png" width="200" alt="首页" />
   <img src="docs/screenshots/20-bookshelf.png" width="200" alt="书架" />
   <img src="docs/screenshots/05-review.png" width="200" alt="今日温故" />
   <img src="docs/screenshots/06-rating.png" width="200" alt="评题" />
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/23-explanation-entry.png" width="250" alt="解析入口" />
+  <img src="docs/screenshots/21-explanation.png" width="250" alt="教材辨析" />
+  <img src="docs/screenshots/22-explanation-more.png" width="250" alt="逐项辨析" />
 </p>
 
 <p align="center">
@@ -33,6 +39,7 @@
 - **三档评题**：忘记 / 模糊 / 认识，SM-2 lite 安排下一次复习；忘记的题当天再出现一次。
 - **记忆状态错题本**：待复习 / 巩固中 / 已掌握 / 熟知；答对拉长间隔，只有「熟知」才退出复习。
 - **练习**：全部 / 单选 / 多选 / 判断；顺序或随机 10/20/50/全部；即答即判。
+- **教材辨析**：首页有「教材辨析 · 全库 305 题」入口；答完题、评题页、回顾页都能打开选项级解析，正确项给教材依据，错误项给错因标签。全库 305 题均已接入；J029 标“待核对”，其余为“教材已核”。
 - **模考**：20 / 50 / 100 题，30 / 60 / 120 分钟；答题卡、标记、未答提醒、自动交卷。
 - **成绩与回顾**：百分制得分、评级、分题型正确率、逐题回顾、错题与未答回顾。
 - **统计**：记忆持久度五档、未来 7 天到期、正确率、连续学习、近七日、分题型掌握、模考记录。
@@ -71,7 +78,7 @@ lib/
   widgets/    纸背景、印章、选项、答题卡、图表
 assets/
   books.json   书目清单
-  books/       每本书一个题库 JSON
+  books/       每本书一个题库 JSON + 可选解析 JSON
   fonts/       四个字体子集 + OFL
   images/      可平铺宣纸纹理
 ```
@@ -109,7 +116,7 @@ cp android/key.properties.example android/key.properties
 
 ```text
 flutter analyze   No issues found
-flutter test      52 / 52 passed
+flutter test      57 / 57 passed
 ```
 
 测试覆盖：题库加载、多书数据隔离、旧数据迁移、自定义每日题量、单选/多选/判断判分、模考路由、评题页、SM-2 lite 间隔、当天只算一次、今日队列、错题状态、小屏适配。
@@ -119,13 +126,14 @@ flutter test      52 / 52 passed
 - 题目来自课程提供的 `2026春题库《习近平新时代中国特色社会主义思想概论》.docx`。
 - 文档卷首写 360 + 180 + 180（720 题），正文实际只有 **305 题**；题号在 1–360 之间跳号 415 个，docx 无表格、文本框、脚注，确认不是解析丢失。
 - 6 处疑似录入错字（如“人才资料”“网路空间”“康续”“科技兴国”）**未擅自改动**，因为其中“科技兴国”位于判断题，改动可能影响答案。详见 [docs/内容校勘报告.md](docs/内容校勘报告.md)。
-- 题库没有官方“解析”字段，App 只展示参考答案 + 教材页码，不生成 AI 解析。
+- 题库没有官方解析字段。App 为全库 305 题提供「教材辨析」（非官方），正确项标教材页码，错误项标错因；J029 因题干与教材表述有差异，保留“待核对”状态。
 - 如与教材或任课教师要求不一致，以教材与课堂为准。
 
 ## 文档
 
 - [多书题库导入说明](docs/多书题库导入说明.md)
 - [主题设计清单](docs/主题设计清单.md)
+- [解析样例 20 题](docs/解析样例20题.md)
 - [记忆环说明](docs/记忆环说明.md)
 - [设计系统](docs/DESIGN_SYSTEM.md)
 - [设计评审](docs/DESIGN_REVIEW.md)
@@ -150,6 +158,6 @@ flutter test      52 / 52 passed
 
 ## 版本
 
-当前版本：**1.0.3（build 4）**  
+当前版本：**1.0.5（build 6）**  
 APK 下载：[Releases](https://github.com/EthanYrikes/exam-quiz/releases/latest)
 
